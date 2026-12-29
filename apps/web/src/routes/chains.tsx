@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { GlassCard } from "@/components/GlassCard";
 import { ChainPieChart } from "@/components/charts/ChainPieChart";
 import { Skeleton } from "@/components/Skeleton";
-import { useChainDistribution, useChainActivity, useChainNetworkStats } from "@/hooks/useDefiData";
+import { useChainDistribution, useChainActivity } from "@/hooks/useDefiData";
 import { formatUSD, formatNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { StellarPanel } from "@/components/StellarPanel";
 import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 
 export const Route = createFileRoute("/chains")({
@@ -24,24 +25,14 @@ export const Route = createFileRoute("/chains")({
 function ChainsPage() {
   const dist = useChainDistribution();
   const activity = useChainActivity();
-  const network = useChainNetworkStats();
-  const stellar = network.data?.find((r) => r.chain === "stellar");
-  const num = (key: string): number | null => {
-    const raw = stellar?.metrics[key];
-    if (raw === null || raw === undefined || raw === "") return null;
-    const v = Number(raw);
-    return Number.isFinite(v) ? v : null;
-  };
-  const closedAt = num("latestLedgerClosedAt");
-  const medianFee = num("medianFeeChargedXlm");
-  const capacity = num("ledgerCapacityUsage");
-
   return (
     <div className="space-y-6 py-6">
       <div>
         <h1 className="text-3xl font-bold"><span className="text-gradient">Chains</span></h1>
-        <p className="mt-1 text-sm text-muted-foreground">Cross-chain TVL share and activity signals.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Stellar network first, then cross-chain TVL share and activity signals.</p>
       </div>
+
+      <StellarPanel />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <GlassCard className="p-5">
@@ -76,44 +67,6 @@ function ChainsPage() {
           </div>
         </GlassCard>
       </div>
-
-      <GlassCard className="p-5" delay={0.05}>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-base font-semibold">Stellar network</h2>
-          <span className="rounded-md bg-success/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-success">Live</span>
-        </div>
-        {network.isLoading ? (
-          <Skeleton className="h-24 w-full" />
-        ) : !stellar ? (
-          <p className="text-sm text-muted-foreground">
-            Stellar stats are not available yet. They appear after the next ingestion run.
-          </p>
-        ) : (
-          <>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl bg-secondary/30 p-4">
-                <p className="text-xs text-muted-foreground">Latest ledger</p>
-                <p className="mt-1 text-lg font-semibold">{stellar.blockHeight != null ? formatNum(stellar.blockHeight) : "n/a"}</p>
-              </div>
-              <div className="rounded-xl bg-secondary/30 p-4">
-                <p className="text-xs text-muted-foreground">Transactions in that ledger</p>
-                <p className="mt-1 text-lg font-semibold">{num("transactionsInLatestLedger") != null ? formatNum(num("transactionsInLatestLedger")!) : "n/a"}</p>
-              </div>
-              <div className="rounded-xl bg-secondary/30 p-4">
-                <p className="text-xs text-muted-foreground">Median fee charged</p>
-                <p className="mt-1 text-lg font-semibold">{medianFee != null ? `${medianFee.toFixed(7)} XLM` : "n/a"}</p>
-              </div>
-              <div className="rounded-xl bg-secondary/30 p-4">
-                <p className="text-xs text-muted-foreground">Ledger capacity used</p>
-                <p className="mt-1 text-lg font-semibold">{capacity != null ? `${(capacity * 100).toFixed(0)}%` : "n/a"}</p>
-              </div>
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Read from Stellar&apos;s public Horizon API{closedAt != null ? `, ledger closed ${new Date(closedAt).toLocaleTimeString()}` : ""}. Network stats only; HawQ does not track Stellar wallets.
-            </p>
-          </>
-        )}
-      </GlassCard>
 
       <GlassCard className="p-5" delay={0.05}>
         <h2 className="mb-3 font-display text-base font-semibold">Chain Ranking</h2>

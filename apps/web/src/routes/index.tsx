@@ -14,6 +14,7 @@ import {
 } from "../components/charts/MarketMiniCharts";
 import { ProtocolTable } from "../components/ProtocolTable";
 import { InsightPanel } from "../components/InsightPanel";
+import { StellarPanel } from "../components/StellarPanel";
 import { useSearch } from "../components/SearchContext";
 import {
   useProtocols,
@@ -175,12 +176,14 @@ function Dashboard() {
     <div className="space-y-6 py-6">
       <div>
         <h1 className="text-3xl font-bold md:text-4xl">
-          <span className="text-gradient">Overview</span>
+          <span className="text-gradient">Stellar Overview</span>
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Multi-chain DeFi intelligence across all major networks.
+          Live Stellar network data and account balances, with DeFi intelligence across other chains.
         </p>
       </div>
+
+      <StellarPanel />
 
       {/* KPI row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
