@@ -6,6 +6,7 @@
     "services/*"
   ],
   "scripts": {
+        "start": "bun --filter @hawq/api start",
     "db:up": "docker compose -f infra/docker-compose.yml up -d",
     "db:down": "docker compose -f infra/docker-compose.yml down",
     "ingestion:dev": "bun --filter @hawq/ingestion dev",
