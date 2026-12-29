@@ -60,14 +60,6 @@ const GROUPS = [
       { label: "Quant", to: "/quant", icon: ChartNoAxesCombined },
     ],
   },
-  {
-    label: "Predict",
-    icon: Vote,
-    items: [
-      { label: "Markets", to: "/markets", icon: Vote },
-      { label: "My Positions", to: "/my-positions", icon: BriefcaseBusiness },
-    ],
-  },
 ] satisfies { label: string; icon: typeof LayoutDashboard; items: NavItem[] }[];
 
 export function Sidebar({
@@ -125,7 +117,7 @@ export function Sidebar({
           <div className="leading-tight">
             <p className="font-display text-sm font-bold">HawQ</p>
             <p className="text-[10px] text-muted-foreground">
-              Multi-chain analytics
+              Built for Stellar
             </p>
           </div>
         )}
@@ -134,8 +126,25 @@ export function Sidebar({
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
         {GROUPS.map((group) => {
           const expanded = open === group.label;
+          const flat = (to: string, label: string, Icon: typeof LayoutDashboard) => (
+            <Link
+              to={to}
+              title={collapsed ? label : undefined}
+              aria-label={label}
+              className={cn(
+                "flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium",
+                path === to
+                  ? "bg-primary/20 text-foreground"
+                  : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+              )}
+            >
+              <Icon className="h-[18px] w-[18px] shrink-0" />
+              {!collapsed && label}
+            </Link>
+          );
           return (
             <div key={group.label}>
+              {group.label === "Trade" && flat("/markets", "Markets", Vote)}
               <Button
                 variant="ghost"
                 title={collapsed ? group.label : undefined}
@@ -183,6 +192,7 @@ export function Sidebar({
                   ))}
                 </div>
               )}
+              {group.label === "Trade" && flat("/my-positions", "My Positions", BriefcaseBusiness)}
             </div>
           );
         })}

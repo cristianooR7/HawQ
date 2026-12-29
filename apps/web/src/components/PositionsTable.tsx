@@ -1,5 +1,6 @@
 import { GlassCard } from "./GlassCard";
 import { Badge } from "./ui/badge";
+import { useLivePrice } from "../hooks/useLivePrice";
 import type { Position } from "../lib/api/hawq";
 
 export function PositionsTable({
@@ -13,6 +14,7 @@ export function PositionsTable({
   isLoading?: boolean;
   error?: Error | null;
 }) {
+  const livePrice = useLivePrice();
   return (
     <GlassCard className="min-w-0 p-5" hover={false}>
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -35,7 +37,7 @@ export function PositionsTable({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-sm">
+          <table className="w-full min-w-[1040px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase text-muted-foreground">
                 <th className="py-2 pr-4">Product</th>
@@ -44,6 +46,8 @@ export function PositionsTable({
                 <th className="py-2 pr-4">Side</th>
                 <th className="py-2 pr-4 text-right">Size</th>
                 <th className="py-2 pr-4 text-right">Entry</th>
+                <th className="py-2 pr-4 text-right">Now</th>
+                <th className="py-2 pr-4 text-right">Live P&amp;L</th>
                 <th className="py-2 pr-4">Status</th>
                 <th className="py-2 text-right">Created</th>
               </tr>
@@ -77,6 +81,21 @@ export function PositionsTable({
                         ? `${(p.entryPrice * 100).toFixed(1)}%`
                         : `$${p.entryPrice.toLocaleString(undefined, { maximumFractionDigits: 4 })}`}
                   </td>
+                  {(() => {
+                    const now = livePrice(p);
+                    const dir = p.side === "short" || p.side === "sell" ? -1 : 1;
+                    const pnl = now && p.entryPrice ? dir * p.sizeUsd * (now / p.entryPrice - 1) : undefined;
+                    return (
+                      <>
+                        <td className="py-3 pr-4 text-right tabular-nums">
+                          {!now ? "—" : p.product === "prediction" ? `${(now * 100).toFixed(1)}%` : `$${now.toLocaleString(undefined, { maximumFractionDigits: 6 })}`}
+                        </td>
+                        <td className={`py-3 pr-4 text-right font-semibold tabular-nums ${(pnl ?? 0) >= 0 ? "text-success" : "text-destructive"}`}>
+                          {pnl === undefined ? "—" : `${pnl >= 0 ? "+" : "-"}$${Math.abs(pnl).toFixed(2)} (${((pnl / p.sizeUsd) * 100).toFixed(2)}%)`}
+                        </td>
+                      </>
+                    );
+                  })()}
                   <td className="py-3 pr-4">
                     <Badge variant="secondary">{p.status}</Badge>
                   </td>

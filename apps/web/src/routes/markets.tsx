@@ -157,7 +157,7 @@ function PriceButton({
 
 function MarketsPage() {
   const [category, setCategory] = useState<string>("all");
-  const [region, setRegion] = useState("nigeria");
+  const [shown, setShown] = useState({ nigeria: 6, all: 6 });
   const [createOpen, setCreateOpen] = useState(false);
   const [size, setSize] = useState("100");
   const [pending, setPending] = useState<string | null>(null);
@@ -167,30 +167,26 @@ function MarketsPage() {
   } | null>(null);
   const [search, setSearch] = useState("");
   const queryClient = useQueryClient();
-  const markets = useQuery({
-    queryKey: ["hawq-predictions-markets", category, region],
-    queryFn: () => getPredictionMarkets(category, region),
+  const nigeria = useQuery({
+    queryKey: ["hawq-predictions-markets", category, "nigeria"],
+    queryFn: () => getPredictionMarkets(category, "nigeria"),
     refetchInterval: 15_000,
-    staleTime: 10_000,
-    refetchOnWindowFocus: true,
     retry: 1,
   });
-  const liveMarkets = useQuery({
-    queryKey: ["hawq-predictions-markets", "all", region],
-    queryFn: () => getPredictionMarkets("all", region),
+  const global = useQuery({
+    queryKey: ["hawq-predictions-markets", category, "all"],
+    queryFn: () => getPredictionMarkets(category, "all"),
     refetchInterval: 15_000,
-    staleTime: 10_000,
     retry: 1,
   });
   const { log } = usePositions();
-  const allMarkets = markets.data ?? [];
-  const sportsMarkets = (liveMarkets.data ?? [])
-    .filter((market) => market.category === "sports")
-    .slice(0, 6);
-  const visibleMarkets = allMarkets.filter((market) => {
-    const text = market.question.toLowerCase();
-    return !search || text.includes(search.toLowerCase());
-  });
+  const matches = (market: PredictionMarket) =>
+    market.question.toLowerCase().includes(search.toLowerCase());
+  const nigeriaIds = new Set((nigeria.data ?? []).map((market) => market.id));
+  const sections = [
+    { key: "nigeria" as const, title: "Nigeria markets", query: nigeria, list: (nigeria.data ?? []).filter(matches) },
+    { key: "all" as const, title: "All regions", query: global, list: (global.data ?? []).filter((m) => !nigeriaIds.has(m.id) && matches(m)) },
+  ];
 
   const buy = async (market: PredictionMarket, side: "yes" | "no") => {
     const usd = Number(size);
@@ -267,40 +263,6 @@ function MarketsPage() {
         </label>
       </header>
 
-      {sportsMarkets.length > 0 && (
-        <section className="space-y-3">
-          <SectionTitle>Popular sports</SectionTitle>
-          <div className="flex snap-x gap-3 overflow-x-auto pb-2">
-            {sportsMarkets.map((market) => (
-              <article
-                key={market.id}
-                className="w-[min(82vw,330px)] shrink-0 snap-start rounded-2xl border border-border/70 bg-card p-4 shadow-sm"
-              >
-              <MarketHeading market={market} />
-                <div className="my-4 flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="capitalize">{market.category}</span>
-                  <span>{compactVolume(market.volume)} vol.</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <PriceButton
-                    side="YES"
-                    price={market.yesPrice}
-                    onClick={() => setBetSelection({ market, side: "yes" })}
-                    disabled={pending !== null}
-                  />
-                  <PriceButton
-                    side="NO"
-                    price={market.noPrice}
-                    onClick={() => setBetSelection({ market, side: "no" })}
-                    disabled={pending !== null}
-                  />
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
       <section className="space-y-3">
         <SectionTitle>Categories</SectionTitle>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -315,7 +277,8 @@ function MarketsPage() {
             <button
               key={value}
               onClick={() => {
-                setCategory(value);
+                setCategory(category === value ? "all" : value);
+                setShown({ nigeria: 6, all: 6 });
               }}
               className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border p-3 text-xs font-medium transition ${category === value ? "border-primary/40 bg-primary/10" : "border-transparent bg-secondary/60 hover:bg-secondary"}`}
             >
@@ -326,48 +289,25 @@ function MarketsPage() {
         </div>
       </section>
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <SectionTitle>{region === "nigeria" ? "Nigeria markets" : "Trending"}</SectionTitle>
-          <div className="flex items-center gap-2">
-            <select
-              aria-label="Region"
-              value={region}
-              onChange={(event) => setRegion(event.target.value)}
-              className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs"
-            >
-              <option value="all">All regions</option>
-              <option value="nigeria">Nigeria</option>
-            </select>
-          </div>
-        </div>
-        {markets.isLoading ? (
-          <p className="py-10 text-center text-muted-foreground">
-            Loading markets…
-          </p>
-        ) : markets.isError ? (
-          <p className="py-10 text-center text-destructive">
-            Markets unavailable. Please try again later.
-          </p>
-        ) : !visibleMarkets.length ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card/50 px-5 py-10 text-center">
-            <p className="font-medium">
-              {region === "nigeria" && category === "all" && !search
-                ? "No Nigeria markets have been published yet."
-                : "No markets found for this filter."}
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              HawQ markets are created with a real event, an image, and a resolution source. Picks are simulated and do not use real money.
-            </p>
-            {region === "nigeria" && category === "all" && !search && (
+      {sections.map(({ key, title, query, list }) => (
+      <section key={key} className="space-y-3">
+        <SectionTitle>{title}</SectionTitle>
+        {query.isLoading ? (
+          <p className="py-10 text-center text-muted-foreground">Loading markets…</p>
+        ) : query.isError ? (
+          <p className="py-10 text-center text-destructive">Markets unavailable. Please try again later.</p>
+        ) : !list.length ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card/50 px-5 py-8 text-center">
+            <p className="font-medium">No open markets here for this filter.</p>
+            {key === "nigeria" && category === "all" && !search && (
               <Button className="mt-4" onClick={() => setCreateOpen(true)}>
-                <Plus className="h-4 w-4" /> Create the first market
+                <Plus className="h-4 w-4" /> Publish Nigeria markets
               </Button>
             )}
           </div>
         ) : (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {visibleMarkets.map((market) => (
+            {list.slice(0, shown[key]).map((market) => (
               <article
                 key={market.id}
                 className="rounded-2xl border border-border/60 bg-card p-3.5 shadow-sm sm:p-4"
@@ -422,7 +362,15 @@ function MarketsPage() {
             ))}
           </div>
         )}
+        {list.length > shown[key] && (
+          <div className="text-center">
+            <Button variant="outline" size="sm" onClick={() => setShown((s) => ({ ...s, [key]: s[key] + 6 }))}>
+              Show more ({list.length - shown[key]})
+            </Button>
+          </div>
+        )}
       </section>
+      ))}
       <Link
         to="/my-positions"
         className="inline-block text-sm text-primary hover:underline"
@@ -603,7 +551,8 @@ function CreateMarketDialog({
       const response = await fetch("/nigeria-market-starter-pack.json");
       if (!response.ok) throw new Error("Could not load the Nigeria market starter pack.");
       const pack = await response.json();
-      const created = await createHawqMarketsBatch(adminKey, pack);
+      const open = pack.filter((m: { endDate: string }) => new Date(m.endDate).getTime() > Date.now());
+      const created = await createHawqMarketsBatch(adminKey, open);
       toast.success(`${created.length} Nigeria markets published`, {
         description: "They are now in the HawQ database. Apply the matching artwork from this dialog.",
       });
@@ -758,10 +707,10 @@ function CreateMarketDialog({
         </form>
         <section className="space-y-3 border-t border-border pt-4">
           <div className="space-y-2 rounded-xl bg-secondary/50 p-3">
-            <p className="text-sm font-medium">Nigeria starter pack · 20 markets</p>
+            <p className="text-sm font-medium">Nigeria starter pack · open markets only</p>
             <p className="text-xs text-muted-foreground">Imports the prepared politics, finance, sports, and entertainment markets into HawQ's database.</p>
             <Button type="button" variant="outline" className="w-full" disabled={!adminKey || importingPack} onClick={importStarterPack}>
-              {importingPack ? "Publishing 20 markets…" : "Publish Nigeria starter pack"}
+              {importingPack ? "Publishing markets…" : "Publish Nigeria starter pack"}
             </Button>
           </div>
           <div className="space-y-2 rounded-xl bg-secondary/50 p-3">

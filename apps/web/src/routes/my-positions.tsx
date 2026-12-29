@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DemoNotice } from "../components/DemoNotice";
 import { PositionsTable } from "../components/PositionsTable";
 import { usePositions } from "../hooks/usePositions";
+import { QuantPaperCard } from "../components/QuantPaperCard";
 
 export const Route = createFileRoute("/my-positions")({
   head: () => ({
@@ -37,6 +38,7 @@ function MyPositionsPage() {
         </p>
       </div>
       <DemoNotice />
+      <QuantPaperCard />
       <PositionsTable
         positions={positions}
         title="All positions"

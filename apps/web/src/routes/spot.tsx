@@ -39,21 +39,22 @@ const compact = (value: number) =>
   `$${Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(value)}`;
 
 function SpotPage() {
-  const [venue, setVenue] = useState<"hyperliquid" | "stellar">("hyperliquid");
   const [selected, setSelected] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [size, setSize] = useState("100");
   const [entryPrice, setEntryPrice] = useState("");
   const [isLogging, setIsLogging] = useState(false);
-  const markets = useQuery({
-    queryKey: [`${venue}-spot-markets`],
-    queryFn: venue === "stellar" ? getStellarSpotMarkets : getSpotMarkets,
-    refetchInterval: 15_000,
-    staleTime: 10_000,
-    refetchOnWindowFocus: true,
-    retry: 1,
-  });
+  const stellar = useQuery({ queryKey: ["stellar-spot-markets"], queryFn: getStellarSpotMarkets, refetchInterval: 10_000, retry: 1 });
+  const hyper = useQuery({ queryKey: ["hyperliquid-spot-markets"], queryFn: getSpotMarkets, refetchInterval: 10_000, retry: 1 });
+  const markets = {
+    data: [
+      ...(stellar.data ?? []).map((m) => ({ ...m, venue: "stellar" as const })),
+      ...(hyper.data ?? []).map((m) => ({ ...m, venue: "hyperliquid" as const })),
+    ],
+    isLoading: stellar.isLoading && hyper.isLoading,
+    isError: stellar.isError && hyper.isError,
+  };
   const {
     positions,
     log,
@@ -61,22 +62,16 @@ function SpotPage() {
     isLoading: positionsLoading,
     error: positionsError,
   } = usePositions("spot");
-  const market = markets.data?.find((item) => item.symbol === selected) ?? null;
+  const market = markets.data.find((item) => `${item.venue}:${item.symbol}` === selected) ?? null;
   const filteredMarkets = useMemo(
     () =>
-      [...(markets.data ?? [])].filter((item) =>
+      markets.data.filter((item) =>
         `${item.baseSymbol}/${item.quoteSymbol}`
           .toLowerCase()
           .includes(search.trim().toLowerCase()),
       ),
-    [markets.data, search],
+    [stellar.data, hyper.data, search],
   );
-
-  const switchVenue = (next: "hyperliquid" | "stellar") => {
-    setVenue(next);
-    setSelected(null);
-    setSearch("");
-  };
 
   const openMarket = (symbol: string) => {
     setSelected(symbol);
@@ -86,7 +81,7 @@ function SpotPage() {
 
   const logSwap = async () => {
     const usd = Number(size);
-    const price = Number(entryPrice);
+    const price = Number(entryPrice || market?.markPrice);
     if (
       !market ||
       !Number.isFinite(usd) ||
@@ -101,7 +96,7 @@ function SpotPage() {
     try {
       await log({
         product: "spot",
-        venue: "demo",
+        venue: market.venue,
         symbolOrMarket: market.symbol,
         side,
         sizeUsd: usd,
@@ -167,7 +162,7 @@ function SpotPage() {
         </div>
         <LiveCandleChart
           symbol={market.candleSymbol}
-          kind={venue === "stellar" ? "stellar" : "spot"}
+          kind={market.venue === "stellar" ? "stellar" : "spot"}
         />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
           <GlassCard hover={false} className="p-3">
@@ -188,7 +183,7 @@ function SpotPage() {
           <GlassCard hover={false} className="col-span-2 p-3 sm:col-span-1">
             <p className="text-[10px] text-muted-foreground">Market</p>
             <p className="mt-1 truncate text-sm font-semibold">
-              {venue === "stellar" ? "Stellar exchange spot" : "Hyperliquid spot"}
+              {market.venue === "stellar" ? "Stellar exchange spot" : "Hyperliquid spot"}
             </p>
           </GlassCard>
         </div>
@@ -232,7 +227,7 @@ function SpotPage() {
               step="any"
               value={entryPrice}
               onChange={(event) => setEntryPrice(event.target.value)}
-              placeholder="Enter your price"
+              placeholder={`Live: ${market.markPrice}`}
               inputMode="decimal"
             />
           </div>
@@ -276,7 +271,7 @@ function SpotPage() {
             <span className="text-gradient">Spot</span>
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            Explore live spot markets and price charts
+            Built for Stellar: Stellar exchange pairs first, then Hyperliquid
           </p>
         </div>
         <span className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-[10px] font-semibold text-primary">
@@ -296,25 +291,8 @@ function SpotPage() {
               </p>
             </div>
             <span className="text-[10px] text-muted-foreground">
-              {markets.data?.length ?? 0} pairs
+              {markets.data.length} pairs
             </span>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 rounded-md bg-muted/40 p-1">
-            {(
-              [
-                ["hyperliquid", "Hyperliquid"],
-                ["stellar", "Stellar exchange"],
-              ] as const
-            ).map(([id, label]) => (
-              <Button
-                key={id}
-                size="sm"
-                variant={venue === id ? "default" : "ghost"}
-                onClick={() => switchVenue(id)}
-              >
-                {label}
-              </Button>
-            ))}
           </div>
           <div className="relative mt-3">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -340,7 +318,7 @@ function SpotPage() {
           </p>
         ) : (
           <div className="divide-y divide-border/50">
-            {filteredMarkets.map((item) => {
+            {filteredMarkets.map((item, index) => {
               const change =
                 item.previousPrice > 0
                   ? ((item.markPrice - item.previousPrice) /
@@ -348,10 +326,15 @@ function SpotPage() {
                     100
                   : 0;
               return (
+                <div key={`${item.venue}:${item.symbol}`}>
+                {filteredMarkets[index - 1]?.venue !== item.venue && (
+                  <p className="bg-secondary/40 px-4 py-1.5 text-[10px] font-semibold uppercase text-muted-foreground sm:px-5">
+                    {item.venue === "stellar" ? "Stellar" : "Hyperliquid"}
+                  </p>
+                )}
                 <button
-                  key={item.symbol}
                   type="button"
-                  onClick={() => openMarket(item.symbol)}
+                  onClick={() => openMarket(`${item.venue}:${item.symbol}`)}
                   className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-primary/5 active:bg-primary/10 sm:px-5"
                 >
                   <TokenLogo symbol={item.baseSymbol} />
@@ -384,17 +367,14 @@ function SpotPage() {
                   </div>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                 </button>
+                </div>
               );
             })}
           </div>
         )}
       </GlassCard>
       <p className="text-center text-[10px] text-muted-foreground">
-        Market prices and candle data refresh from{" "}
-        {venue === "stellar"
-          ? "Stellar's built-in exchange, read through the public Horizon API"
-          : "Hyperliquid"}
-        . Swaps in HawQ are demo-only.
+        Prices from Stellar&apos;s Horizon API and Hyperliquid. Swaps in HawQ are demo-only.
       </p>
     </main>
   );

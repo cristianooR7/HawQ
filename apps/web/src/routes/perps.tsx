@@ -38,7 +38,7 @@ const compact = (n: number) =>
   `$${Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(n)}`;
 
 function PerpsPage() {
-  const [selected, setSelected] = useState("BTC");
+  const [selected, setSelected] = useState("XLM");
   const [detailOpen, setDetailOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [side, setSide] = useState<"long" | "short">("long");
@@ -73,7 +73,7 @@ function PerpsPage() {
   const filteredMarkets = useMemo(
     () =>
       [...(markets.data ?? [])]
-        .sort((a, b) => b.dayVolume - a.dayVolume)
+        .sort((a, b) => Number(b.symbol.startsWith("XLM")) - Number(a.symbol.startsWith("XLM")) || b.dayVolume - a.dayVolume)
         .filter((item) =>
           item.symbol.toLowerCase().includes(search.trim().toLowerCase()),
         ),
@@ -82,7 +82,7 @@ function PerpsPage() {
 
   const placeOrder = async () => {
     const usd = Number(size);
-    const price = Number(entryPrice);
+    const price = Number(entryPrice || market?.markPrice);
     if (
       !market ||
       !Number.isFinite(usd) ||
@@ -224,7 +224,7 @@ function PerpsPage() {
               step="any"
               value={entryPrice}
               onChange={(event) => setEntryPrice(event.target.value)}
-              placeholder="Enter your price"
+              placeholder={`Live: ${market.markPrice}`}
               inputMode="decimal"
             />
           </div>
@@ -236,7 +236,7 @@ function PerpsPage() {
             {isPlacing ? "Recording..." : `Place paper ${side}`}
           </Button>
           <p className="text-center text-[10px] text-warning">
-            No wallet required � no order is sent
+            No wallet required: no order is sent
           </p>
         </GlassCard>
         <div className="flex items-center justify-between gap-3">
@@ -268,7 +268,7 @@ function PerpsPage() {
             <span className="text-gradient">Perps</span>
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            Explore live perpetual markets
+            Built for Stellar: XLM first. Perp data from Hyperliquid
           </p>
         </div>
         <span className="rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-[10px] font-semibold text-warning">
