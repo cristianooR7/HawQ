@@ -20,14 +20,36 @@ import {
 } from "./db";
 
 async function runJob(name: string, fn: () => Promise<void>): Promise<void> {
-  const runId = await logRunStart(name);
+  let runId: number | undefined;
+  try {
+    runId = await logRunStart(name);
+  } catch (err) {
+    console.error(`[ingestion] ${name} run start logging failed:`, err);
+  }
+
+  let failure: unknown;
   try {
     await fn();
-    await logRunEnd(runId, "success");
     console.log(`[ingestion] ${name} ok`);
   } catch (err) {
-    await logRunEnd(runId, "failed", err instanceof Error ? err.message : String(err));
+    failure = err;
     console.error(`[ingestion] ${name} failed:`, err);
+  }
+
+  if (runId !== undefined) {
+    try {
+      await logRunEnd(
+        runId,
+        failure === undefined ? "success" : "failed",
+        failure === undefined
+          ? undefined
+          : failure instanceof Error
+            ? failure.message
+            : String(failure),
+      );
+    } catch (err) {
+      console.error(`[ingestion] ${name} run end logging failed:`, err);
+    }
   }
 }
 
@@ -69,8 +91,13 @@ async function predictionsJob(): Promise<void> {
 }
 
 function every(ms: number, fn: () => Promise<void>): void {
-  fn();
-  setInterval(fn, ms);
+  const runSafely = () => {
+    void fn().catch((err) =>
+      console.error("[ingestion] unhandled scheduler failure:", err),
+    );
+  };
+  runSafely();
+  setInterval(runSafely, ms);
 }
 
 export function startScheduler(): void {
