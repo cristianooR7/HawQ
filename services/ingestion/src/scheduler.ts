@@ -103,9 +103,9 @@ function every(ms: number, fn: () => Promise<void>): void {
 export function startScheduler(): void {
   every(5 * 60_000, () => runJob("tvl", tvlJob));
   every(15 * 60_000, () => runJob("total-tvl-history", totalTvlHistoryJob));
-  every(60_000, () => runJob("prices", pricesJob));
+  every(5 * 60_000, () => runJob("prices", pricesJob));
   every(2 * 60_000, () => runJob("network-stats", networkStatsJob));
-  every(30_000, () => runJob("perps", perpsJob));
+  every(2 * 60_000, () => runJob("perps", perpsJob));
   every(5 * 60_000, () => runJob("predictions", predictionsJob));
   console.log("[ingestion] scheduler started");
 }
