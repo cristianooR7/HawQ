@@ -12,14 +12,24 @@ async function getMids(): Promise<Record<string, string>> {
 }
 
 /** Returns the current price for a logged position, or undefined if unknown. */
+export function readClosed(): Record<string, number> {
+  try {
+    return JSON.parse(window.localStorage.getItem("hawq:closed") ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
 export function useLivePrice() {
-  const mids = useQuery({ queryKey: ["hl-mids"], queryFn: getMids, refetchInterval: 3_000 }).data;
+  const mids = useQuery({ queryKey: ["hl-mids"], queryFn: getMids, refetchInterval: 1_500 }).data;
   const perps = useQuery({ queryKey: ["hawq-perps-markets"], queryFn: getPerpMarkets, refetchInterval: 10_000 }).data;
   const hyper = useQuery({ queryKey: ["hyperliquid-spot-markets"], queryFn: getSpotMarkets, refetchInterval: 10_000 }).data;
   const stellar = useQuery({ queryKey: ["stellar-spot-markets"], queryFn: getStellarSpotMarkets, refetchInterval: 5_000 }).data;
   const predictions = useQuery({ queryKey: ["hawq-predictions-markets", "all", "all"], queryFn: () => getPredictionMarkets("all", "all"), refetchInterval: 15_000 }).data;
 
-  return (p: Pick<Position, "product" | "symbolOrMarket" | "side">): number | undefined => {
+  return (p: Pick<Position, "product" | "symbolOrMarket" | "side"> & { id?: Position["id"] }): number | undefined => {
+    const exit = p.id === undefined ? undefined : readClosed()[String(p.id)];
+    if (exit) return exit;
     if (p.product === "prediction") {
       const m = predictions?.find((x) => x.id === p.symbolOrMarket);
       return m && (p.side === "yes" ? m.yesPrice : m.noPrice);

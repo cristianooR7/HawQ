@@ -1,6 +1,6 @@
 import { GlassCard } from "./GlassCard";
 import { Badge } from "./ui/badge";
-import { useLivePrice } from "../hooks/useLivePrice";
+import { readClosed, useLivePrice } from "../hooks/useLivePrice";
 import type { Position } from "../lib/api/hawq";
 
 export function PositionsTable({
@@ -47,7 +47,7 @@ export function PositionsTable({
                 <th className="py-2 pr-4 text-right">Size</th>
                 <th className="py-2 pr-4 text-right">Entry</th>
                 <th className="py-2 pr-4 text-right">Now</th>
-                <th className="py-2 pr-4 text-right">Live P&amp;L</th>
+                <th className="py-2 pr-4 text-right">P&amp;L</th>
                 <th className="py-2 pr-4">Status</th>
                 <th className="py-2 text-right">Created</th>
               </tr>
@@ -97,7 +97,7 @@ export function PositionsTable({
                     );
                   })()}
                   <td className="py-3 pr-4">
-                    <Badge variant="secondary">{p.status}</Badge>
+                    <Badge variant="secondary">{readClosed()[String(p.id)] ? "closed" : p.status}</Badge>
                   </td>
                   <td className="py-3 text-right whitespace-nowrap text-muted-foreground">
                     {p.createdAt ? new Date(p.createdAt).toLocaleString() : "—"}

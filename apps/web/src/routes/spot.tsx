@@ -11,6 +11,8 @@ import { PositionsTable } from "../components/PositionsTable";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { LiveTrades } from "../components/LiveTrades";
+import { useLivePrice } from "../hooks/useLivePrice";
 import { usePositions } from "../hooks/usePositions";
 import { getSpotMarkets, getStellarSpotMarkets } from "../lib/api/hawq";
 
@@ -44,6 +46,7 @@ function SpotPage() {
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [size, setSize] = useState("100");
   const [entryPrice, setEntryPrice] = useState("");
+  const livePrice = useLivePrice();
   const [isLogging, setIsLogging] = useState(false);
   const stellar = useQuery({ queryKey: ["stellar-spot-markets"], queryFn: getStellarSpotMarkets, refetchInterval: 10_000, retry: 1 });
   const hyper = useQuery({ queryKey: ["hyperliquid-spot-markets"], queryFn: getSpotMarkets, refetchInterval: 10_000, retry: 1 });
@@ -81,7 +84,7 @@ function SpotPage() {
 
   const logSwap = async () => {
     const usd = Number(size);
-    const price = Number(entryPrice || market?.markPrice);
+    const price = Number(entryPrice || (market && livePrice({ product: "spot", symbolOrMarket: market.symbol, side: "buy" })) || market?.markPrice);
     if (
       !market ||
       !Number.isFinite(usd) ||
@@ -164,6 +167,7 @@ function SpotPage() {
           symbol={market.candleSymbol}
           kind={market.venue === "stellar" ? "stellar" : "spot"}
         />
+        <LiveTrades product="spot" symbol={market.symbol} />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
           <GlassCard hover={false} className="p-3">
             <p className="text-[10px] text-muted-foreground">24h volume</p>

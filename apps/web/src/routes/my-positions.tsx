@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DemoNotice } from "../components/DemoNotice";
 import { PositionsTable } from "../components/PositionsTable";
+import { LiveTrades } from "../components/LiveTrades";
 import { usePositions } from "../hooks/usePositions";
 import { QuantPaperCard } from "../components/QuantPaperCard";
 
@@ -38,6 +39,7 @@ function MyPositionsPage() {
         </p>
       </div>
       <DemoNotice />
+      <LiveTrades />
       <QuantPaperCard />
       <PositionsTable
         positions={positions}

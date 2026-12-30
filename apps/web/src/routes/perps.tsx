@@ -9,6 +9,8 @@ import { PositionsTable } from "../components/PositionsTable";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { LiveTrades } from "../components/LiveTrades";
+import { useLivePrice } from "../hooks/useLivePrice";
 import { usePositions } from "../hooks/usePositions";
 import { getPerpMarkets } from "../lib/api/hawq";
 import { LiveCandleChart } from "../components/markets/LiveCandleChart";
@@ -44,6 +46,7 @@ function PerpsPage() {
   const [side, setSide] = useState<"long" | "short">("long");
   const [size, setSize] = useState("1000");
   const [entryPrice, setEntryPrice] = useState("");
+  const livePrice = useLivePrice();
   const [isPlacing, setIsPlacing] = useState(false);
   const markets = useQuery({
     queryKey: ["hawq-perps-markets"],
@@ -82,7 +85,7 @@ function PerpsPage() {
 
   const placeOrder = async () => {
     const usd = Number(size);
-    const price = Number(entryPrice || market?.markPrice);
+    const price = Number(entryPrice || (market && livePrice({ product: "perp", symbolOrMarket: market.symbol, side: "buy" })) || market?.markPrice);
     if (
       !market ||
       !Number.isFinite(usd) ||
@@ -158,6 +161,7 @@ function PerpsPage() {
           </div>
         </div>
         <LiveCandleChart symbol={selectedSymbol} kind="perp" />
+        <LiveTrades product="perp" symbol={market.symbol} />
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
           <GlassCard hover={false} className="p-3">
             <p className="text-[10px] text-muted-foreground">24h volume</p>
