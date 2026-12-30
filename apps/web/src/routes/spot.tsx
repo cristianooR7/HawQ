@@ -14,6 +14,7 @@ import { Label } from "../components/ui/label";
 import { LiveTrades } from "../components/LiveTrades";
 import { useLivePrice } from "../hooks/useLivePrice";
 import { usePositions } from "../hooks/usePositions";
+import { fetchCoinGeckoLogos } from "../lib/api/coinGecko";
 import { getSpotMarkets, getStellarSpotMarkets } from "../lib/api/hawq";
 
 export const Route = createFileRoute("/spot")({
@@ -58,6 +59,14 @@ function SpotPage() {
     isLoading: stellar.isLoading && hyper.isLoading,
     isError: stellar.isError && hyper.isError,
   };
+  const marketSymbols = markets.data.map((item) => item.baseSymbol);
+  const logos = useQuery({
+    queryKey: ["spot-token-logos", marketSymbols],
+    queryFn: () => fetchCoinGeckoLogos(marketSymbols),
+    enabled: marketSymbols.length > 0,
+    staleTime: 6 * 60 * 60_000,
+    retry: 0,
+  });
   const {
     positions,
     log,
@@ -133,7 +142,11 @@ function SpotPage() {
           <ArrowLeft className="h-4 w-4" /> All spot markets
         </Button>
         <div className="flex items-center gap-3">
-          <TokenLogo symbol={market.baseSymbol} className="h-11 w-11" />
+          <TokenLogo
+            symbol={market.baseSymbol}
+            logoUrl={logos.data?.[market.baseSymbol]}
+            className="h-11 w-11"
+          />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight">
@@ -341,7 +354,10 @@ function SpotPage() {
                   onClick={() => openMarket(`${item.venue}:${item.symbol}`)}
                   className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-primary/5 active:bg-primary/10 sm:px-5"
                 >
-                  <TokenLogo symbol={item.baseSymbol} />
+                  <TokenLogo
+                    symbol={item.baseSymbol}
+                    logoUrl={logos.data?.[item.baseSymbol]}
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span className="truncate text-sm font-semibold">

@@ -28,6 +28,8 @@ export function TokenLogo({
     logoUrl ? "market" : "hyperliquid",
   );
   const ticker = iconSymbol(symbol);
+  const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#4932a8"/><circle cx="32" cy="32" r="25" fill="#7257d7" opacity=".55"/><text x="32" y="36" text-anchor="middle" font-family="Arial,sans-serif" font-size="${ticker.length > 3 ? 13 : 18}" font-weight="700" fill="#fff">${ticker.slice(0, 3)}</text></svg>`;
+  const fallbackSrc = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(fallbackSvg)}`;
   const src =
     source === "market"
       ? logoUrl
@@ -35,7 +37,7 @@ export function TokenLogo({
         ? `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/${ticker.toLowerCase()}.png`
         : source === "hyperliquid"
           ? `https://app.hyperliquid.xyz/coins/${ticker}.svg`
-          : undefined;
+          : fallbackSrc;
 
   useEffect(() => {
     setSource(logoUrl ? "market" : "hyperliquid");
@@ -62,11 +64,7 @@ export function TokenLogo({
             )
           }
         />
-      ) : (
-        <span className="text-xs font-bold text-muted-foreground">
-          {ticker.slice(0, 3)}
-        </span>
-      )}
+      ) : null}
     </div>
   );
 }

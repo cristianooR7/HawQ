@@ -37,6 +37,9 @@ const COINGECKO_ID_BY_SYMBOL: Record<string, string> = {
   ONDO: "ondo-finance",
   ZRO: "layerzero",
   XRP: "ripple",
+  TSLAX: "tesla-xstock",
+  QONE: "qone",
+  XAU: "gold-8",
 };
 
 const IDS = {
