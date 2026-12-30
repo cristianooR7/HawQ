@@ -40,6 +40,11 @@ const COINGECKO_ID_BY_SYMBOL: Record<string, string> = {
   TSLAX: "tesla-xstock",
   QONE: "qone",
   XAU: "gold-8",
+  SEDA: "seda-2",
+  BASED: "based-one",
+  UFART: "unit-fartcoin",
+  UENA: "unit-ethena",
+  FEUSD: "felix-feusd",
 };
 
 const IDS = {
