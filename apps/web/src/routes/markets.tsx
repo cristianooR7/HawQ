@@ -157,7 +157,7 @@ function PriceButton({
 
 function MarketsPage() {
   const [category, setCategory] = useState<string>("all");
-  const [shown, setShown] = useState({ nigeria: 6, all: 6 });
+  const [shown, setShown] = useState({ nigeria: 100, all: 100 });
   const [createOpen, setCreateOpen] = useState(false);
   const [size, setSize] = useState("100");
   const [pending, setPending] = useState<string | null>(null);
@@ -278,7 +278,7 @@ function MarketsPage() {
               key={value}
               onClick={() => {
                 setCategory(category === value ? "all" : value);
-                setShown({ nigeria: 6, all: 6 });
+                setShown({ nigeria: 100, all: 100 });
               }}
               className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border p-3 text-xs font-medium transition ${category === value ? "border-primary/40 bg-primary/10" : "border-transparent bg-secondary/60 hover:bg-secondary"}`}
             >
@@ -364,7 +364,7 @@ function MarketsPage() {
         )}
         {list.length > shown[key] && (
           <div className="text-center">
-            <Button variant="outline" size="sm" onClick={() => setShown((s) => ({ ...s, [key]: s[key] + 6 }))}>
+            <Button variant="outline" size="sm" onClick={() => setShown((s) => ({ ...s, [key]: s[key] + 100 }))}>
               Show more ({list.length - shown[key]})
             </Button>
           </div>
