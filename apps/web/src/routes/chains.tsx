@@ -11,9 +11,9 @@ import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
 export const Route = createFileRoute("/chains")({
   head: () => ({
     meta: [
-      { title: "Chains — HawQ" },
+      { title: "Chains â€” HawQ" },
       { name: "description", content: "TVL distribution and on-chain activity across Ethereum, BSC and Polygon." },
-      { property: "og:title", content: "Chains — HawQ" },
+      { property: "og:title", content: "Chains â€” HawQ" },
       { property: "og:description", content: "TVL distribution and on-chain activity across Ethereum, BSC and Polygon."  },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -54,7 +54,7 @@ function ChainsPage() {
                   <div key={a.chain} className="flex items-center justify-between rounded-xl bg-secondary/30 p-4">
                     <div>
                       <p className="font-medium">{a.chain}</p>
-                      <p className="text-xs text-muted-foreground">{formatNum(a.txCount24h)} txs / 24h · {a.gasGwei} gwei</p>
+                      <p className="text-xs text-muted-foreground">{formatNum(a.txCount24h)} txs / 24h Â· {a.gasGwei} gwei</p>
                     </div>
                     <span className={cn(
                       "rounded-lg px-2.5 py-1 text-xs font-semibold capitalize",

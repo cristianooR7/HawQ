@@ -9,9 +9,9 @@ import { useMemo, useState } from "react";
 export const Route = createFileRoute("/tools")({
   head: () => ({
     meta: [
-      { title: "Tools — HawQ" },
+      { title: "Tools â€” HawQ" },
       { name: "description", content: "Analyst utilities: export protocol data and run a position value calculator." },
-      { property: "og:title", content: "Tools — HawQ" },
+      { property: "og:title", content: "Tools â€” HawQ" },
       { property: "og:description", content: "Analyst utilities: export protocol data and run a position value calculator."  },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
