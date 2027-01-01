@@ -22,14 +22,17 @@ jobs:
           rustup update stable
           rustup target add wasm32v1-none
 
+      - name: Install Stellar CLI
+        uses: stellar/stellar-cli@v30.1.0
+
       - name: Run contract tests
         run: cargo test --package prediction-market
 
       - name: Build contract
-        run: cargo build --package prediction-market --target wasm32v1-none --release
+        run: stellar contract build
 
-      - name: Show contract size
-        run: ls -l target/wasm32v1-none/release/prediction_market.wasm
+      - name: Show built files
+        run: find target -name "*.wasm" -exec ls -l {} \;
 
       - name: Upload prediction_market.wasm
         uses: actions/upload-artifact@v4
