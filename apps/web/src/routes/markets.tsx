@@ -14,6 +14,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { OnChainMarkets } from "../components/OnChainMarkets";
 import { Input } from "../components/ui/input";
 import { usePositions } from "../hooks/usePositions";
 import {
@@ -289,6 +290,7 @@ function MarketsPage() {
         </div>
       </section>
 
+      <OnChainMarkets />
       {sections.map(({ key, title, query, list }) => (
       <section key={key} className="space-y-3">
         <SectionTitle>{title}</SectionTitle>

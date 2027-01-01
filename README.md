@@ -621,4 +621,4 @@ Built with a focus on Stellar, market intelligence, and quantitative trading res
 - Create tx: `7d940b57a63beb48899ff35f99c210253f594f3015507c1d2436e4b7e31b02b8`
 - Init tx: `7491f893df5ee447ebc66042b330a0bb4a89444a236d228a7c49c5d3e5e6aad5`
 
-Deployed to testnet. The web app's predictions are still demo trades and do not call this contract yet.
+Deployed to testnet. The Markets page has an on-chain section that calls this contract. Other prediction cards remain demo trades.
