@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-type LogoSource = "market" | "hyperliquid" | "icons" | "fallback";
+type LogoSource = "market" | "hyperliquid" | "hlspot" | "icons" | "fallback";
 
 function iconSymbol(symbol: string) {
   const ticker = symbol
@@ -11,7 +11,7 @@ function iconSymbol(symbol: string) {
     .toUpperCase();
   if (ticker === "UBTC") return "BTC";
   if (ticker === "UETH") return "ETH";
-  if (ticker === "USOL") return "SOL";
+  if (ticker === "USOL") return "SOL"; if (ticker === "USDT0") return "USDT";
   return ticker || "CRYPTO";
 }
 
@@ -31,7 +31,7 @@ export function TokenLogo({
   const src =
     source === "market"
       ? logoUrl
-      : source === "icons"
+      : source === "hlspot" ? `https://app.hyperliquid.xyz/coins/${ticker}_USDC.svg` : source === "icons"
         ? `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/${ticker.toLowerCase()}.png`
         : source === "hyperliquid"
           ? `https://app.hyperliquid.xyz/coins/${ticker}.svg`
@@ -57,7 +57,7 @@ export function TokenLogo({
               current === "market"
                 ? "hyperliquid"
                 : current === "hyperliquid"
-                  ? "icons"
+                  ? "hlspot" : current === "hlspot" ? "icons"
                   : "fallback",
             )
           }
