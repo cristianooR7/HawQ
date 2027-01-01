@@ -612,3 +612,13 @@ GitHub: https://github.com/rikkk-j/HawQ
 Built with a focus on Stellar, market intelligence, and quantitative trading research.
 
 *Precision in every market.*
+
+## Soroban prediction market (Stellar testnet)
+
+- Contract ID: `CBG24W4IQAZZY6DESXVMOSQX3CGIYFQYUTSSUNKOSROGQZ2KCI4LNPZS`
+- Explorer: https://stellar.expert/explorer/testnet/contract/CBG24W4IQAZZY6DESXVMOSQX3CGIYFQYUTSSUNKOSROGQZ2KCI4LNPZS
+- Upload tx: `cf70ca85e73016c0518f9e8bb4cdc8e57ef778d05b261e6029c47999dfaf8562`
+- Create tx: `7d940b57a63beb48899ff35f99c210253f594f3015507c1d2436e4b7e31b02b8`
+- Init tx: `7491f893df5ee447ebc66042b330a0bb4a89444a236d228a7c49c5d3e5e6aad5`
+
+Deployed to testnet. The web app's predictions are still demo trades and do not call this contract yet.
